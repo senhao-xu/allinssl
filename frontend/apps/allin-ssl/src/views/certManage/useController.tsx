@@ -1,4 +1,4 @@
-import { NButton, NSpace, NTag, NFormItem, NGrid, NFormItemGi, NSelect, NInput, NInputNumber, NRadioGroup, NRadio, NSpin, NText, type DataTableColumns } from 'naive-ui'
+import { NButton, NSpace, NTag, NFlex, NFormItem, NGrid, NFormItemGi, NSelect, NInput, NInputNumber, NRadioGroup, NRadio, NSpin, NText, type DataTableColumns } from 'naive-ui'
 import {
 	useModal,
 	useTable,
@@ -15,6 +15,7 @@ import { $t } from '@locales/index'
 import { getDaysDiff } from '@baota/utils/date'
 import { noSideSpace } from '@lib/utils'
 import DnsProviderSelect from '@components/DnsProviderSelect'
+import SvgIcon from '@components/SvgIcon'
 
 import { useStore } from './useStore'
 
@@ -415,9 +416,17 @@ export const useApplyCertController = () => {
 		google: 'Google Trust Services',
 		sslcom: 'SSL.com',
 	}
-	const caOptions = ref<Array<{ label: string; value: string }>>(
-		Object.entries(CA_LABELS).map(([value, label]) => ({ label, value }))
+	const caOptions = ref<Array<{ label: string; value: string; icon: string }>>(
+		Object.entries(CA_LABELS).map(([value, label]) => ({ label, value, icon: `cert-${value}` }))
 	)
+	// CA 选项渲染（图标 + 文字，与工作流申请节点一致）
+	const renderCALabel = (option: { label: string; icon?: string }) => (
+		<NFlex align="center">
+			<SvgIcon icon={option.icon || 'cert-custom'} size="2rem" />
+			<NText>{option.label}</NText>
+		</NFlex>
+	)
+	const renderCATag = ({ option }: { option: { label: string; icon?: string } }) => renderCALabel(option)
 
 	// 表单渲染配置（根据验证方式动态显示）
 	const config = computed(() => [
@@ -477,7 +486,13 @@ export const useApplyCertController = () => {
 			render: () => (
 				<NGrid cols={24}>
 					<NFormItemGi span={12} label="证书颁发机构" path="ca">
-						<NSelect v-model:value={applyForm.value.ca} options={caOptions.value} placeholder="选择 CA" />
+						<NSelect
+							v-model:value={applyForm.value.ca}
+							options={caOptions.value}
+							renderLabel={renderCALabel}
+							renderTag={renderCATag}
+							placeholder="选择 CA"
+						/>
 					</NFormItemGi>
 					<NFormItemGi span={12} label="密钥算法" path="algorithm">
 						<NSelect
