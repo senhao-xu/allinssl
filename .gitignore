@@ -8,4 +8,4 @@
 *.exe
 *.syso
 /plugins
-/docs
+/docsnode-compile-cache/
