@@ -50,17 +50,12 @@ if [ $# -eq 0 ]; then
 fi
 
 function update_allinssl() {
-  CN_CHECK=$(curl -sS --connect-timeout 10 -m 10 https://api.bt.cn/api/isCN)
-    if [ "${CN_CHECK}" == "True" ];then
-      node_host="https://allinssl.bt.cn"
-    else
-        node_host="https://node1.allinssl.com"
-    fi
+    REPO="senhao-xu/allinssl"
     ARCH=$(uname -m)
     if [[ "$ARCH" == "x86_64" ]]; then
-        local url="${node_host}/bin/allinssl-Linux-x86_64.tar.gz"
+        local url="https://github.com/${REPO}/releases/latest/download/allinssl-Linux-x86_64.tar.gz"
     elif [[ "$ARCH" == "aarch64" ]]; then
-        local url="${node_host}/bin/allinssl-Linux-aarch64.tar.gz"
+        local url="https://github.com/${REPO}/releases/latest/download/allinssl-Linux-aarch64.tar.gz"
     else
         echo "不支持$ARCH"
         exit 1

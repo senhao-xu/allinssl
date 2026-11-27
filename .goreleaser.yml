@@ -4,7 +4,11 @@ release:
   disable: false
 archives:
   - format: tar.gz
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    name_template: >-
+      {{- .ProjectName }}-
+      {{- if and (eq .Os "linux") (eq .Arch "amd64") }}Linux-x86_64
+      {{- else if and (eq .Os "linux") (eq .Arch "arm64") }}Linux-aarch64
+      {{- else }}{{ .Os }}-{{ .Arch }}{{- end }}
     files:
       - LICENSE
       - src: script/allinssl.sh

@@ -1,10 +1,9 @@
 # All in SSL - SSL证书全流程管理工具 🔒
 
-[![GitHub License](https://img.shields.io/github/license/allinssl/allinssl)](https://github.com/allinssl/allinssl?tab=readme-ov-file#AGPL-3.0-1-ov-file)
-![GitHub Stars](https://img.shields.io/github/stars/allinssl/allinssl?style=social)
-[![GitHub Issues](https://img.shields.io/github/issues/allinssl/allinssl)](https://github.com/allinssl/allinssl/issues)
-[![GitHub Release](https://img.shields.io/github/v/release/allinssl/allinssl)](https://github.com/allinssl/allinssl/releases)
-[![Docker Pulls](https://img.shields.io/docker/pulls/allinssl/allinssl)](https://hub.docker.com/r/allinssl/allinssl)
+[![GitHub License](https://img.shields.io/github/license/senhao-xu/allinssl)](https://github.com/senhao-xu/allinssl?tab=readme-ov-file#AGPL-3.0-1-ov-file)
+![GitHub Stars](https://img.shields.io/github/stars/senhao-xu/allinssl?style=social)
+[![GitHub Issues](https://img.shields.io/github/issues/senhao-xu/allinssl)](https://github.com/senhao-xu/allinssl/issues)
+[![GitHub Release](https://img.shields.io/github/v/release/senhao-xu/allinssl)](https://github.com/senhao-xu/allinssl/releases)
 
 
 > 🚀 一站式SSL证书生命周期管理解决方案 | 支持Let's Encrypt、ZeroSSL、Google、SSL.COM、BuyPass等多家CA | 多平台部署 | 自动化运维
@@ -22,9 +21,9 @@
 
 ## 🚧 开发路线图
 
-我们正在积极完善以下功能，欢迎通过 [GitHub Issues](https://github.com/allinssl/allinssl/issues) 提出建议！
+我们正在积极完善以下功能，欢迎通过 [GitHub Issues](https://github.com/senhao-xu/allinssl/issues) 提出建议！
 
-[![GitHub Milestone](https://img.shields.io/github/milestones/progress/allinssl/allinssl/1)](https://github.com/allinssl/allinssl/milestone/1)
+[![GitHub Milestone](https://img.shields.io/github/milestones/progress/senhao-xu/allinssl/1)](https://github.com/senhao-xu/allinssl/milestone/1)
 
 
 ## 🚀 快速开始
@@ -36,12 +35,7 @@
 
 ### 极速安装
 ```bash
-curl -sSO http://allinssl.bt.cn/install_allinssl.sh && bash install_allinssl.sh allinssl
-```
-
-### 极速安装（备用）
-```bash
-curl -sSO http://download.allinssl.com/install_allinssl.sh && bash install_allinssl.sh allinssl
+curl -sSLO https://raw.githubusercontent.com/senhao-xu/allinssl/1.1.4/script/allinssl.sh && bash allinssl.sh allinssl
 ```
 
 ### Docker安装
@@ -54,11 +48,11 @@ docker run -itd \
   -e ALLINSSL_PWD=allinssldocker \
   -e ALLINSSL_URL=allinssl \
   -e TZ=Asia/Shanghai \
-  allinssl/allinssl:latest
+  ghcr.io/senhao-xu/allinssl:latest
 ```
 
 ### 二进制文件安装
-1. 打开 [releases 下载页面](https://github.com/allinssl/allinssl/releases)
+1. 打开 [releases 下载页面](https://github.com/senhao-xu/allinssl/releases)
 2. 下载最新版本的二进制文件
 3. 解压缩文件，并通过终端或者CMD进入解压目录
 4. 获取登陆地址，账号和密码
@@ -77,7 +71,7 @@ docker run -itd \
 ### 源码编译安装
 如需自行编译，请确保已安装Go 1.23+环境：
 ```bash
-git clone https://github.com/allinssl/allinssl.git
+git clone https://github.com/senhao-xu/allinssl.git
 cd allinssl
 go mod tidy
 go build -o allinssl cmd/main.go
@@ -211,7 +205,7 @@ allinssl 17: 卸载ALLinSSL 🗑️
 ## 📞 联系我们
 - QQ交流群：[768610151](https://qm.qq.com/q/KTmWuskjm0) 👥
 - 邮箱：support@allinssl.com 📧
-- 问题反馈：[GitHub Issues](https://github.com/allinssl/allinssl/issues)
+- 问题反馈：[GitHub Issues](https://github.com/senhao-xu/allinssl/issues)
 
 ## 🙏 致谢
 
@@ -283,7 +277,7 @@ allinssl 17: 卸载ALLinSSL 🗑️
 
 ## 🌟Star 历史
 
-[![Star History Chart](https://api.star-history.com/svg?repos=allinssl/allinssl&type=Date)](https://www.star-history.com/#allinssl/allinssl&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=senhao-xu/allinssl&type=Date)](https://www.star-history.com/#senhao-xu/allinssl&Date)
 
 ---
 

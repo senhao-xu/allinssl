@@ -1,10 +1,9 @@
 # All in SSL - Complete SSL Certificate Management Tool 🔒
 
-[![GitHub License](https://img.shields.io/github/license/allinssl/allinssl)](https://github.com/allinssl/allinssl?tab=readme-ov-file#AGPL-3.0-1-ov-file)
-![GitHub Stars](https://img.shields.io/github/stars/allinssl/allinssl?style=social)
-[![GitHub Issues](https://img.shields.io/github/issues/allinssl/allinssl)](https://github.com/allinssl/allinssl/issues)
-[![GitHub Release](https://img.shields.io/github/v/release/allinssl/allinssl)](https://github.com/allinssl/allinssl/releases)
-[![Docker Pulls](https://img.shields.io/docker/pulls/allinssl/allinssl)](https://hub.docker.com/r/allinssl/allinssl)
+[![GitHub License](https://img.shields.io/github/license/senhao-xu/allinssl)](https://github.com/senhao-xu/allinssl?tab=readme-ov-file#AGPL-3.0-1-ov-file)
+![GitHub Stars](https://img.shields.io/github/stars/senhao-xu/allinssl?style=social)
+[![GitHub Issues](https://img.shields.io/github/issues/senhao-xu/allinssl)](https://github.com/senhao-xu/allinssl/issues)
+[![GitHub Release](https://img.shields.io/github/v/release/senhao-xu/allinssl)](https://github.com/senhao-xu/allinssl/releases)
 
 [中文文档](./README_CN.md)
 
@@ -23,9 +22,9 @@
 
 ## 🚧 Roadmap
 
-We are actively improving the following features. Feel free to suggest via [GitHub Issues](https://github.com/allinssl/allinssl/issues)!
+We are actively improving the following features. Feel free to suggest via [GitHub Issues](https://github.com/senhao-xu/allinssl/issues)!
 
-[![GitHub Milestone](https://img.shields.io/github/milestones/progress/allinssl/allinssl/1)](https://github.com/allinssl/allinssl/milestone/1)
+[![GitHub Milestone](https://img.shields.io/github/milestones/progress/senhao-xu/allinssl/1)](https://github.com/senhao-xu/allinssl/milestone/1)
 
 
 ## 🚀 Quick Start
@@ -37,12 +36,7 @@ We are actively improving the following features. Feel free to suggest via [GitH
 
 ### One-line Install
 ```bash
-curl -sSO http://allinssl.bt.cn/install_allinssl.sh && bash install_allinssl.sh allinssl
-```
-
-### One-line Install (Mirror)
-```bash
-curl -sSO http://download.allinssl.com/install_allinssl.sh && bash install_allinssl.sh allinssl
+curl -sSLO https://raw.githubusercontent.com/senhao-xu/allinssl/1.1.4/script/allinssl.sh && bash allinssl.sh allinssl
 ```
 
 ### Docker
@@ -55,11 +49,11 @@ docker run -itd \
   -e ALLINSSL_PWD=allinssldocker \
   -e ALLINSSL_URL=allinssl \
   -e TZ=Asia/Shanghai \
-  allinssl/allinssl:latest
+  ghcr.io/senhao-xu/allinssl:latest
 ```
 
 ### Binary Installation
-1. Open the [releases page](https://github.com/allinssl/allinssl/releases)
+1. Open the [releases page](https://github.com/senhao-xu/allinssl/releases)
 2. Download the latest binary for your platform
 3. Extract the archive and navigate to the directory in your terminal / CMD
 4. Retrieve the login URL, username, and password:
@@ -78,7 +72,7 @@ docker run -itd \
 ### Build from Source
 Requires Go 1.23+:
 ```bash
-git clone https://github.com/allinssl/allinssl.git
+git clone https://github.com/senhao-xu/allinssl.git
 cd allinssl
 go mod tidy
 go build -o allinssl cmd/main.go
@@ -210,7 +204,7 @@ Contributions are welcome in the following ways:
 ## 📞 Contact
 - QQ Group: [768610151](https://qm.qq.com/q/KTmWuskjm0) 👥
 - Email: support@allinssl.com 📧
-- Bug Reports: [GitHub Issues](https://github.com/allinssl/allinssl/issues)
+- Bug Reports: [GitHub Issues](https://github.com/senhao-xu/allinssl/issues)
 
 ## 🙏 Acknowledgements
 
@@ -281,7 +275,7 @@ This project is licensed under the [AGPL-3.0 license](./LICENSE).
 
 ## 🌟 Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=allinssl/allinssl&type=Date)](https://www.star-history.com/#allinssl/allinssl&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=senhao-xu/allinssl&type=Date)](https://www.star-history.com/#senhao-xu/allinssl&Date)
 
 ---
 
