@@ -441,26 +441,22 @@ export const useApplyCertController = () => {
 			type: 'custom' as const,
 			render: () => (
 				<NFormItem label="验证方式" path="verify_method">
-					<NRadioGroup v-model:value={applyForm.value.verify_method}>
-						<NRadio value="dns">DNS 验证（支持泛域名）</NRadio>
-						<NRadio value="http">HTTP 文件验证（不支持泛域名）</NRadio>
-					</NRadioGroup>
+					<div class="w-full">
+						<NRadioGroup v-model:value={applyForm.value.verify_method}>
+							<NRadio value="dns">DNS 验证（支持泛域名）</NRadio>
+							<NRadio value="http">HTTP 文件验证（不支持泛域名）</NRadio>
+						</NRadioGroup>
+						{applyForm.value.verify_method === 'http' && (
+							<NText depth={3} class="block text-[1.2rem] leading-[1.6]">
+								standalone 模式：申请时临时监听 80 端口响应验证请求，请确保 80 端口未被占用（Docker 部署需映射 80 端口）
+							</NText>
+						)}
+					</div>
 				</NFormItem>
 			),
 		},
 		...(applyForm.value.verify_method === 'http'
-			? [
-					{
-						type: 'custom' as const,
-						render: () => (
-							<NFormItem label=" " path="http_hint">
-								<NText depth={3}>
-									standalone 模式：申请时临时监听 80 端口响应验证请求，请确保本机 80 端口未被占用（Docker 部署需映射 80 端口）
-								</NText>
-							</NFormItem>
-						),
-					},
-				]
+			? []
 			: [
 					{
 						type: 'custom' as const,
