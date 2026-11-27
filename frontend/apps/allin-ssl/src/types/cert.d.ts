@@ -40,10 +40,8 @@ export interface ApplyCertParams {
 	algorithm?: string
 	provider?: string
 	provider_id?: string | number
-	/** 验证方式：dns 或 http（webroot） */
+	/** 验证方式：dns 或 http（standalone，临时监听 80 端口） */
 	verify_method?: 'dns' | 'http'
-	/** HTTP 验证时的网站根目录 */
-	webroot_path?: string
 	eabId?: string | number
 	end_day?: number
 	max_wait?: number

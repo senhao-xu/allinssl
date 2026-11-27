@@ -26,6 +26,7 @@ import (
 	"github.com/go-acme/lego/v4/certificate"
 	"github.com/go-acme/lego/v4/challenge"
 	"github.com/go-acme/lego/v4/challenge/dns01"
+	"github.com/go-acme/lego/v4/challenge/http01"
 	"github.com/go-acme/lego/v4/lego"
 	"github.com/go-acme/lego/v4/log"
 	"github.com/go-acme/lego/v4/providers/dns/alidns"
@@ -49,7 +50,6 @@ import (
 	"github.com/go-acme/lego/v4/providers/dns/tencentcloud"
 	"github.com/go-acme/lego/v4/providers/dns/volcengine"
 	"github.com/go-acme/lego/v4/providers/dns/westcn"
-	"github.com/go-acme/lego/v4/providers/http/webroot"
 	"github.com/go-acme/lego/v4/registration"
 )
 
@@ -916,14 +916,6 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 	if verifyMethod == "dns" && providerID == "" {
 		return nil, fmt.Errorf("参数错误：provider_id")
 	}
-	webrootPath := ""
-	if verifyMethod == "http" {
-		wp, wok := cfg["webroot_path"].(string)
-		if !wok || wp == "" {
-			return nil, fmt.Errorf("参数错误：webroot_path")
-		}
-		webrootPath = wp
-	}
 	forceNew := false
 	if cfg["force_new"] != nil {
 		switch v := cfg["force_new"].(type) {
@@ -1058,12 +1050,8 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 			return nil, err
 		}
 	} else {
-		// HTTP 验证（webroot 模式，验证文件写入指定目录，由外部 Web 服务器对外提供）
-		wr, werr := webroot.NewHTTPProvider(webrootPath)
-		if werr != nil {
-			return nil, fmt.Errorf("创建 webroot HTTP provider 失败: %v", werr)
-		}
-		if herr := client.Challenge.SetHTTP01Provider(wr); herr != nil {
+		// HTTP 验证（standalone 模式，临时监听 80 端口直接响应验证请求，要求 80 端口未被占用）
+		if herr := client.Challenge.SetHTTP01Provider(http01.NewProviderServer("", "80")); herr != nil {
 			return nil, herr
 		}
 	}

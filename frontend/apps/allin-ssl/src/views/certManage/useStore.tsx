@@ -29,7 +29,6 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 		verify_method: 'dns',
 		provider: '',
 		provider_id: '',
-		webroot_path: '',
 		eabId: '',
 	})
 
@@ -154,7 +153,6 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 			verify_method: 'dns',
 			provider: '',
 			provider_id: '',
-			webroot_path: '',
 			eabId: '',
 		}
 	}

@@ -1,4 +1,4 @@
-import { NButton, NSpace, NTag, NFormItem, NGrid, NFormItemGi, NSelect, NInput, NInputNumber, NRadioGroup, NRadio, NSpin, type DataTableColumns } from 'naive-ui'
+import { NButton, NSpace, NTag, NFormItem, NGrid, NFormItemGi, NSelect, NInput, NInputNumber, NRadioGroup, NRadio, NSpin, NText, type DataTableColumns } from 'naive-ui'
 import {
 	useModal,
 	useTable,
@@ -452,10 +452,16 @@ export const useApplyCertController = () => {
 		},
 		...(applyForm.value.verify_method === 'http'
 			? [
-					useFormInput('网站根目录', 'webroot_path', {
-						placeholder: '站点 Web 服务器根目录，如 /www/wwwroot/example.com',
-						allowInput: noSideSpace,
-					}),
+					{
+						type: 'custom' as const,
+						render: () => (
+							<NFormItem label=" " path="http_hint">
+								<NText depth={3}>
+									standalone 模式：申请时临时监听 80 端口响应验证请求，请确保本机 80 端口未被占用（Docker 部署需映射 80 端口）
+								</NText>
+							</NFormItem>
+						),
+					},
 				]
 			: [
 					{
