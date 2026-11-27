@@ -14,7 +14,6 @@ import { useError } from '@baota/hooks/error'
 import { $t } from '@locales/index'
 import { getDaysDiff } from '@baota/utils/date'
 import { noSideSpace } from '@lib/utils'
-import { getEabList } from '@api/access'
 import DnsProviderSelect from '@components/DnsProviderSelect'
 
 import { useStore } from './useStore'
@@ -407,8 +406,7 @@ export const useApplyCertController = () => {
 	const { open: openLoad, close: closeLoad } = useLoadingMask({ text: '正在申请证书，请耐心等待…' })
 	const { useFormInput } = useFormHooks()
 
-	// CA 选项（固定常用 CA + 已配置 EAB 的 CA）
-	const caOptions = ref<Array<{ label: string; value: string }>>([])
+	// CA 选项（固定常用 CA，弹窗为函数式组件上下文，无法依赖 onMounted 异步加载）
 	const CA_LABELS: Record<string, string> = {
 		letsencrypt: "Let's Encrypt",
 		zerossl: 'ZeroSSL',
@@ -417,18 +415,9 @@ export const useApplyCertController = () => {
 		google: 'Google Trust Services',
 		sslcom: 'SSL.com',
 	}
-	const loadCAOptions = async () => {
-		const caSet = new Set<string>(['letsencrypt', 'zerossl', 'buypass', 'litessl'])
-		try {
-			const { data } = await getEabList({ ca: '', p: 1, limit: 1000 }).fetch()
-			data?.forEach((item) => {
-				if (item.ca) caSet.add(item.ca)
-			})
-		} catch (error) {
-			console.error('加载CA选项失败:', error)
-		}
-		caOptions.value = Array.from(caSet).map((ca) => ({ label: CA_LABELS[ca] || ca.toUpperCase(), value: ca }))
-	}
+	const caOptions = ref<Array<{ label: string; value: string }>>(
+		Object.entries(CA_LABELS).map(([value, label]) => ({ label, value }))
+	)
 
 	// 表单渲染配置（根据验证方式动态显示）
 	const config = computed(() => [
@@ -542,10 +531,6 @@ export const useApplyCertController = () => {
 		} finally {
 			closeLoad()
 		}
-	})
-
-	onMounted(async () => {
-		await loadCAOptions()
 	})
 
 	return {
