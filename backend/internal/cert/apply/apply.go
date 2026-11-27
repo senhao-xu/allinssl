@@ -49,6 +49,7 @@ import (
 	"github.com/go-acme/lego/v4/providers/dns/tencentcloud"
 	"github.com/go-acme/lego/v4/providers/dns/volcengine"
 	"github.com/go-acme/lego/v4/providers/dns/westcn"
+	"github.com/go-acme/lego/v4/providers/http/webroot"
 	"github.com/go-acme/lego/v4/registration"
 )
 
@@ -695,10 +696,7 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 	if !ok {
 		return nil, fmt.Errorf("参数错误：domains")
 	}
-	providerStr, ok := cfg["provider"].(string)
-	if !ok {
-		return nil, fmt.Errorf("参数错误：provider")
-	}
+	providerStr, _ := cfg["provider"].(string)
 	endDay := 30
 	switch v := cfg["end_day"].(type) {
 	case float64:
@@ -756,8 +754,6 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 		providerID = strconv.Itoa(int(v))
 	case string:
 		providerID = v
-	default:
-		return nil, fmt.Errorf("参数错误：provider_id")
 	}
 	var NameServers []string
 	if cfg["name_server"] == nil {
@@ -909,10 +905,47 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 			return nil, fmt.Errorf("参数错误：cert_source")
 		}
 	}
+	verifyMethod := "dns"
+	if cfg["verify_method"] != nil {
+		vm, vok := cfg["verify_method"].(string)
+		if !vok || (vm != "dns" && vm != "http") {
+			return nil, fmt.Errorf("参数错误：verify_method")
+		}
+		verifyMethod = vm
+	}
+	if verifyMethod == "dns" && providerID == "" {
+		return nil, fmt.Errorf("参数错误：provider_id")
+	}
+	webrootPath := ""
+	if verifyMethod == "http" {
+		wp, wok := cfg["webroot_path"].(string)
+		if !wok || wp == "" {
+			return nil, fmt.Errorf("参数错误：webroot_path")
+		}
+		webrootPath = wp
+	}
+	forceNew := false
+	if cfg["force_new"] != nil {
+		switch v := cfg["force_new"].(type) {
+		case bool:
+			forceNew = v
+		case float64:
+			forceNew = v > 0
+		case string:
+			forceNew = v == "true" || v == "1"
+		}
+	}
 
 	domainArr := strings.Split(domains, ",")
 	for i := range domainArr {
 		domainArr[i] = strings.TrimSpace(domainArr[i])
+	}
+	if verifyMethod == "http" {
+		for _, d := range domainArr {
+			if strings.Contains(d, "*") {
+				return nil, fmt.Errorf("HTTP 验证不支持泛域名：%s", d)
+			}
+		}
 	}
 
 	// 获取上次申请的证书
@@ -922,7 +955,9 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 	}
 	var matchedCert *MatchedCert
 	var replacesCertID string
-	if ariEnabled {
+	if forceNew {
+		logger.Debug("强制重新申请证书，跳过本地证书复用检查")
+	} else if ariEnabled {
 		logger.Debug("ARI renewal info enabled")
 		matchedCert, err = FindMatchedCert(runId, domainArr, certSource)
 		if err != nil {
@@ -956,70 +991,81 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 		}
 		logger.Debug("ARI indicates renewal should continue")
 	}
-	providerData, err := access.GetAccess(providerID)
-	if err != nil {
-		return nil, err
-	}
-	providerConfigStr, ok := providerData["config"].(string)
-	if !ok {
-		return nil, fmt.Errorf("api配置错误")
-	}
-	// 解析 JSON 配置
-	var providerConfig map[string]string
-	err = json.Unmarshal([]byte(providerConfigStr), &providerConfig)
-	if err != nil {
-		return nil, err
-	}
+	if verifyMethod == "dns" {
+		providerData, err := access.GetAccess(providerID)
+		if err != nil {
+			return nil, err
+		}
+		providerConfigStr, pok := providerData["config"].(string)
+		if !pok {
+			return nil, fmt.Errorf("api配置错误")
+		}
+		// 解析 JSON 配置
+		var providerConfig map[string]string
+		err = json.Unmarshal([]byte(providerConfigStr), &providerConfig)
+		if err != nil {
+			return nil, err
+		}
 
-	// DNS 验证
-	provider, err := GetDNSProvider(providerStr, providerConfig, httpClient, maxWait)
-	if err != nil {
-		return nil, fmt.Errorf("创建 DNS provider 失败: %v", err)
-	}
+		// DNS 验证
+		provider, err := GetDNSProvider(providerStr, providerConfig, httpClient, maxWait)
+		if err != nil {
+			return nil, fmt.Errorf("创建 DNS provider 失败: %v", err)
+		}
 
-	if skipCheck {
-		// 跳过预检查
-		err = client.Challenge.SetDNS01Provider(provider,
-			dns01.WrapPreCheck(func(domain, fqdn, value string, check dns01.PreCheckFunc) (bool, error) {
-				return true, nil
-			}),
-		)
-	} else {
-		start := time.Now()
-		if ignoreCheck {
+		if skipCheck {
+			// 跳过预检查
 			err = client.Challenge.SetDNS01Provider(provider,
-				dns01.AddRecursiveNameservers(NameServers),
 				dns01.WrapPreCheck(func(domain, fqdn, value string, check dns01.PreCheckFunc) (bool, error) {
-					ok, err := check(fqdn, value)
-					elapsed := time.Since(start)
-					if err != nil {
-						log.Printf("[WARN] DNS precheck error for %s: %v", fqdn, err)
-						if elapsed >= maxWait {
-							log.Printf("[WARN] Precheck error but forcing continue due to timeout for %s", fqdn)
-							return true, nil
-						}
-						return false, nil
-					}
-					if ok {
-						log.Printf("[OK] TXT record for %s is present.", fqdn)
-						return true, nil
-					}
-					if elapsed >= maxWait {
-						log.Printf("[WARN] TXT record for %s not found after %v, forcing continue.", fqdn, elapsed)
-						return true, nil
-					}
-					log.Printf("[INFO] TXT record for %s not yet found, waiting... elapsed %v", fqdn, elapsed)
-					return false, nil
+					return true, nil
 				}),
 			)
 		} else {
-			err = client.Challenge.SetDNS01Provider(provider,
-				dns01.AddRecursiveNameservers(NameServers),
-			)
+			start := time.Now()
+			if ignoreCheck {
+				err = client.Challenge.SetDNS01Provider(provider,
+					dns01.AddRecursiveNameservers(NameServers),
+					dns01.WrapPreCheck(func(domain, fqdn, value string, check dns01.PreCheckFunc) (bool, error) {
+						ok, err := check(fqdn, value)
+						elapsed := time.Since(start)
+						if err != nil {
+							log.Printf("[WARN] DNS precheck error for %s: %v", fqdn, err)
+							if elapsed >= maxWait {
+								log.Printf("[WARN] Precheck error but forcing continue due to timeout for %s", fqdn)
+								return true, nil
+							}
+							return false, nil
+						}
+						if ok {
+							log.Printf("[OK] TXT record for %s is present.", fqdn)
+							return true, nil
+						}
+						if elapsed >= maxWait {
+							log.Printf("[WARN] TXT record for %s not found after %v, forcing continue.", fqdn, elapsed)
+							return true, nil
+						}
+						log.Printf("[INFO] TXT record for %s not yet found, waiting... elapsed %v", fqdn, elapsed)
+						return false, nil
+					}),
+				)
+			} else {
+				err = client.Challenge.SetDNS01Provider(provider,
+					dns01.AddRecursiveNameservers(NameServers),
+				)
+			}
 		}
-	}
-	if err != nil {
-		return nil, err
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		// HTTP 验证（webroot 模式，验证文件写入指定目录，由外部 Web 服务器对外提供）
+		wr, werr := webroot.NewHTTPProvider(webrootPath)
+		if werr != nil {
+			return nil, fmt.Errorf("创建 webroot HTTP provider 失败: %v", werr)
+		}
+		if herr := client.Challenge.SetHTTP01Provider(wr); herr != nil {
+			return nil, herr
+		}
 	}
 
 	// fmt.Println(strings.Split(domains, ","))

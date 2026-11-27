@@ -34,15 +34,28 @@ export interface CertListResponse extends AxiosResponseData {
 
 /** 申请证书请求参数 */
 export interface ApplyCertParams {
-	name: string
-	domain: string
-	access_id: string
+	email: string
+	domains: string
+	ca?: string
+	algorithm?: string
+	provider?: string
+	provider_id?: string | number
+	/** 验证方式：dns 或 http（webroot） */
+	verify_method?: 'dns' | 'http'
+	/** HTTP 验证时的网站根目录 */
+	webroot_path?: string
+	eabId?: string | number
+	end_day?: number
+	max_wait?: number
+	proxy?: string
 }
 
 /** 申请证书响应 */
 export interface ApplyCertResponse extends AxiosResponseData {
 	data: {
-		id: string
+		cert: string
+		key: string
+		issuerCert: string
 	}
 }
 

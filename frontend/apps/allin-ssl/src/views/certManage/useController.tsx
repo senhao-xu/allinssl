@@ -1,4 +1,4 @@
-import { NButton, NSpace, NTag, type DataTableColumns } from 'naive-ui'
+import { NButton, NSpace, NTag, NFormItem, NGrid, NFormItemGi, NSelect, NInput, NInputNumber, NRadioGroup, NRadio, NSpin, type DataTableColumns } from 'naive-ui'
 import {
 	useModal,
 	useTable,
@@ -13,6 +13,9 @@ import {
 import { useError } from '@baota/hooks/error'
 import { $t } from '@locales/index'
 import { getDaysDiff } from '@baota/utils/date'
+import { noSideSpace } from '@lib/utils'
+import { getEabList } from '@api/access'
+import DnsProviderSelect from '@components/DnsProviderSelect'
 
 import { useStore } from './useStore'
 
@@ -20,8 +23,18 @@ import type { CertItem, CertListParams } from '@/types/cert'
 
 const { handleError } = useError()
 const { useFormTextarea } = useFormHooks()
-const { fetchCertList, downloadExistingCert, deleteExistingCert, uploadNewCert, uploadForm, resetUploadForm, deleteBatchCerts } =
-	useStore()
+const {
+	fetchCertList,
+	downloadExistingCert,
+	deleteExistingCert,
+	uploadNewCert,
+	applyNewCert,
+	uploadForm,
+	applyForm,
+	resetUploadForm,
+	resetApplyCertForm,
+	deleteBatchCerts,
+} = useStore()
 const { confirm } = useModalHooks()
 /**
  * 计算证书剩余天数
@@ -256,6 +269,25 @@ export const useController = () => {
 	)
 
 	/**
+	 * @description 打开申请证书弹窗
+	 */
+	const openApplyModal = () => {
+		useModal({
+			title: '申请证书',
+			area: 700,
+			component: () => {
+				const { ApplyCertForm } = useApplyCertController()
+				return <ApplyCertForm labelPlacement="top" />
+			},
+			footer: true,
+			onUpdateShow: (show) => {
+				if (!show) fetch()
+				resetApplyCertForm()
+			},
+		})
+	}
+
+	/**
 	 * @description 打开上传证书弹窗
 	 */
 	const openUploadModal = () => {
@@ -318,6 +350,7 @@ export const useController = () => {
 		SearchComponent,
 		getRowClassName,
 		openUploadModal,
+		openApplyModal,
 		openViewModal,
 		checkedRowKeysRef,
 		handleCheck,
@@ -363,6 +396,155 @@ export const useUploadCertController = () => {
 		UploadCertForm: component,
 		example,
 		loading,
+		fetch,
+	}
+}
+
+/**
+ * @description 申请证书控制器
+ */
+export const useApplyCertController = () => {
+	const { open: openLoad, close: closeLoad } = useLoadingMask({ text: '正在申请证书，请耐心等待…' })
+	const { useFormInput } = useFormHooks()
+
+	// CA 选项（固定常用 CA + 已配置 EAB 的 CA）
+	const caOptions = ref<Array<{ label: string; value: string }>>([])
+	const CA_LABELS: Record<string, string> = {
+		letsencrypt: "Let's Encrypt",
+		zerossl: 'ZeroSSL',
+		buypass: 'BuyPass',
+		litessl: 'LiteSSL',
+		google: 'Google Trust Services',
+		sslcom: 'SSL.com',
+	}
+	const loadCAOptions = async () => {
+		const caSet = new Set<string>(['letsencrypt', 'zerossl', 'buypass', 'litessl'])
+		try {
+			const { data } = await getEabList({ ca: '', p: 1, limit: 1000 }).fetch()
+			data?.forEach((item) => {
+				if (item.ca) caSet.add(item.ca)
+			})
+		} catch (error) {
+			console.error('加载CA选项失败:', error)
+		}
+		caOptions.value = Array.from(caSet).map((ca) => ({ label: CA_LABELS[ca] || ca.toUpperCase(), value: ca }))
+	}
+
+	// 表单渲染配置（根据验证方式动态显示）
+	const config = computed(() => [
+		useFormInput('域名', 'domains', {
+			placeholder: '支持泛域名（DNS 验证），多个域名用逗号分隔',
+			allowInput: noSideSpace,
+			onInput: (val: string) => {
+				applyForm.value.domains = val.replace(/，/g, ',').replace(/;/g, ',')
+			},
+		}),
+		{
+			type: 'custom' as const,
+			render: () => (
+				<NFormItem label="验证方式" path="verify_method">
+					<NRadioGroup v-model:value={applyForm.value.verify_method}>
+						<NRadio value="dns">DNS 验证（支持泛域名）</NRadio>
+						<NRadio value="http">HTTP 文件验证（不支持泛域名）</NRadio>
+					</NRadioGroup>
+				</NFormItem>
+			),
+		},
+		...(applyForm.value.verify_method === 'http'
+			? [
+					useFormInput('网站根目录', 'webroot_path', {
+						placeholder: '站点 Web 服务器根目录，如 /www/wwwroot/example.com',
+						allowInput: noSideSpace,
+					}),
+				]
+			: [
+					{
+						type: 'custom' as const,
+						render: () => (
+							<DnsProviderSelect
+								type="dns"
+								path="provider_id"
+								value={applyForm.value.provider_id}
+								valueType="value"
+								isAddMode={true}
+								{...{
+									'onUpdate:value': (val: { value: string; type: string }) => {
+										applyForm.value.provider_id = val.value
+										applyForm.value.provider = val.type
+									},
+								}}
+							/>
+						),
+					},
+				]),
+		{
+			type: 'custom' as const,
+			render: () => (
+				<NGrid cols={24}>
+					<NFormItemGi span={12} label="证书颁发机构" path="ca">
+						<NSelect v-model:value={applyForm.value.ca} options={caOptions.value} placeholder="选择 CA" />
+					</NFormItemGi>
+					<NFormItemGi span={12} label="密钥算法" path="algorithm">
+						<NSelect
+							v-model:value={applyForm.value.algorithm}
+							options={[
+								{ label: 'RSA2048', value: 'RSA2048' },
+								{ label: 'RSA3072', value: 'RSA3072' },
+								{ label: 'RSA4096', value: 'RSA4096' },
+								{ label: 'EC256', value: 'EC256' },
+								{ label: 'EC384', value: 'EC384' },
+							]}
+						/>
+					</NFormItemGi>
+				</NGrid>
+			),
+		},
+		{
+			type: 'custom' as const,
+			render: () => (
+				<NGrid cols={24}>
+					<NFormItemGi span={12} label="邮箱" path="email">
+						<NInput v-model:value={applyForm.value.email} placeholder="ACME 账户邮箱" allowInput={noSideSpace} />
+					</NFormItemGi>
+					<NFormItemGi span={12} label="EAB ID（ZeroSSL/Google 需要）" path="eabId">
+						<NInput v-model:value={applyForm.value.eabId as string} placeholder="可选" allowInput={noSideSpace} />
+					</NFormItemGi>
+				</NGrid>
+			),
+		},
+	])
+
+	// 表单实例
+	const { example, component, fetch } = useForm({
+		config,
+		request: applyNewCert,
+		defaultValue: applyForm,
+		rules: {
+			domains: [{ required: true, message: '请输入域名', trigger: 'input' }],
+		},
+	})
+
+	// 关联确认按钮
+	confirm(async (close) => {
+		try {
+			await example.value?.validate()
+			openLoad()
+			await fetch()
+			close()
+		} catch (error) {
+			handleError(error)
+		} finally {
+			closeLoad()
+		}
+	})
+
+	onMounted(async () => {
+		await loadCAOptions()
+	})
+
+	return {
+		ApplyCertForm: component,
+		example,
 		fetch,
 	}
 }

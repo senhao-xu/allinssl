@@ -1,8 +1,8 @@
 import { defineStore, storeToRefs } from 'pinia'
-import { getCertList, uploadCert, deleteCert } from '@/api/cert'
+import { getCertList, uploadCert, deleteCert, applyCert } from '@/api/cert'
 import { useError } from '@baota/hooks/error'
 import { $t } from '@locales/index'
-import type { CertItem, UploadCertParams, CertListParams } from '@/types/cert'
+import type { CertItem, UploadCertParams, ApplyCertParams, CertListParams } from '@/types/cert'
 import type { TableResponse } from '@baota/naive-ui/types/table'
 
 // 导入错误处理钩子
@@ -18,6 +18,19 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 	const uploadForm = ref<UploadCertParams>({
 		cert: '',
 		key: '',
+	})
+
+	// 申请证书表单
+	const applyForm = ref<ApplyCertParams>({
+		email: '',
+		domains: '',
+		ca: 'letsencrypt',
+		algorithm: 'RSA2048',
+		verify_method: 'dns',
+		provider: '',
+		provider_id: '',
+		webroot_path: '',
+		eabId: '',
 	})
 
 	// -------------------- 工具方法 --------------------
@@ -108,6 +121,18 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 	}
 
 	/**
+	 * 申请证书
+	 * @description 独立申请证书（不经过自动化流程），证书保存到证书库
+	 * @param {ApplyCertParams} params - 申请证书参数
+	 * @returns {Promise<void>}
+	 */
+	const applyNewCert = async (params: ApplyCertParams) => {
+		const { message, fetch } = applyCert(params)
+		message.value = true
+		await fetch()
+	}
+
+	/**
 	 * @description 重置上传证书表单
 	 */
 	const resetUploadForm = () => {
@@ -117,16 +142,36 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 		}
 	}
 
+	/**
+	 * @description 重置申请证书表单
+	 */
+	const resetApplyCertForm = () => {
+		applyForm.value = {
+			email: '',
+			domains: '',
+			ca: 'letsencrypt',
+			algorithm: 'RSA2048',
+			verify_method: 'dns',
+			provider: '',
+			provider_id: '',
+			webroot_path: '',
+			eabId: '',
+		}
+	}
+
 	return {
 		// 状态
 		uploadForm,
+		applyForm,
 		// 方法
 		fetchCertList,
 		downloadExistingCert,
 		uploadNewCert,
+		applyNewCert,
 		deleteExistingCert,
 		deleteBatchCerts,
 		resetUploadForm,
+		resetApplyCertForm,
 	}
 })
 

@@ -1,4 +1,4 @@
-import { NInput, NButton, NSelect } from 'naive-ui'
+import { NInput, NButton, NSelect, NSpace } from 'naive-ui'
 import { useTheme, useThemeCssVar } from '@baota/naive-ui/theme'
 import { Search } from '@vicons/carbon'
 import { $t } from '@locales/index'
@@ -17,7 +17,7 @@ const batchActionOptions = [
 export default defineComponent({
 	name: 'CertManage',
 	setup() {
-		const { TableComponent, PageComponent, SearchComponent, openUploadModal, getRowClassName, checkedRowKeysRef, handleCheck, batchActionRef, handleBatchAction, statusFilterRef } = useController()
+		const { TableComponent, PageComponent, SearchComponent, openApplyModal, openUploadModal, getRowClassName, checkedRowKeysRef, handleCheck, batchActionRef, handleBatchAction, statusFilterRef } = useController()
 
 		const cssVar = useThemeCssVar(['contentPadding', 'borderColor', 'headerHeight', 'iconColorHover'])
 
@@ -32,11 +32,16 @@ export default defineComponent({
 				<div class="mx-auto max-w-[1600px] w-full p-6">
 					<BaseComponent
 						v-slots={{
-							headerLeft: () => (
-								<NButton class="gradient-primary-btn px-5" type="primary" size="large" onClick={openUploadModal}>
+						headerLeft: () => (
+							<NSpace>
+								<NButton class="gradient-primary-btn px-5" type="primary" size="large" onClick={openApplyModal}>
+									申请证书
+								</NButton>
+								<NButton class="px-5" size="large" onClick={openUploadModal}>
 									{$t('t_13_1745227838275')}
 								</NButton>
-							),
+							</NSpace>
+						),
 							headerRight: () => <SearchComponent class="header-search" placeholder={$t('t_0_1763542847861')} />,
 							content: () => (
 								<div class="rounded-lg">

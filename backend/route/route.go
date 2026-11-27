@@ -86,6 +86,7 @@ func Register(r *gin.Engine) {
 		cert.POST("/upload_cert", api.UploadCert)
 		cert.POST("/del_cert", api.DelCert)
 		cert.GET("/download", api.DownloadCert)
+		cert.POST("/apply_cert", api.ApplyCertManual)
 	}
 	report := v1.Group("/report")
 	{
