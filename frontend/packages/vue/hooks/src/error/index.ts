@@ -200,6 +200,13 @@ export const useError = (options: ErrorHandlerOptions = {}) => {
 	const handleError = (error: ErrorInfo | Error | AxiosError | unknown | string, dialogConfig?: ErrorDialogConfig) => {
 		const message = useMessage()
 
+		// 忽略 vue-flow/d3-dispatch 内部派发的已知噪音错误，不影响任何功能，静默丢弃
+		const errMsg = typeof error === 'string' ? error : error instanceof Error ? error.message : ''
+		if (errMsg.startsWith('unknown type:')) {
+			console.warn('[suppressed] d3-dispatch 内部事件错误:', errMsg)
+			return { errorInfo: { message: errMsg, type: 'runtime', timestamp: Date.now() }, ...message, default: (msg: string) => defaultFn(error, msg) }
+		}
+
 		let errorInfo: ErrorInfo
 
 		// 如果传入的错误为布尔值，则直接返回
