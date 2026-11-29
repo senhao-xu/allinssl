@@ -1,0 +1,1 @@
+import{g as t}from"./main-HbGVjlUg.js";const e=e=>t("/v1/cert/get_list",e),r=e=>t("/v1/cert/apply_cert",e),a=e=>t("/v1/cert/upload_cert",e),c=e=>t("/v1/cert/del_cert",e);export{r as a,c as d,e as g,a as u};
