@@ -2,6 +2,7 @@ package public
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -88,6 +89,14 @@ func NewLogger(filePath string) (*Logger, error) {
 // Close 关闭日志文件
 func (l *Logger) Close() {
 	l.file.Close()
+}
+
+// AddWriter adds an additional output destination while preserving the log file.
+// The standard logger is shared with the ACME client, so this also captures its logs.
+func (l *Logger) AddWriter(writer io.Writer) {
+	l.mutex.Lock()
+	defer l.mutex.Unlock()
+	l.logger.SetOutput(io.MultiWriter(l.file, writer))
 }
 
 // write 写日志，内部使用锁保证线程安全

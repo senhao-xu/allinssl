@@ -418,8 +418,10 @@ export const useUploadCertController = () => {
  * @description 申请证书控制器
  */
 export const useApplyCertController = () => {
-	const { open: openLoad, close: closeLoad } = useLoadingMask({ text: '正在申请证书，请耐心等待…' })
 	const { useFormInput } = useFormHooks()
+	const { loading: setModalLoading } = useModalHooks()
+	const applyLogs = ref('')
+	const isApplying = ref(false)
 
 	// CA 选项（固定常用 CA，弹窗为函数式组件上下文，无法依赖 onMounted 异步加载）
 	const CA_LABELS: Record<string, string> = {
@@ -570,12 +572,25 @@ export const useApplyCertController = () => {
 				</NGrid>
 			),
 		},
+		...(isApplying.value || applyLogs.value
+			? [
+					{
+						type: 'custom' as const,
+						render: () => (
+							<NFormItem label="申请日志">
+								<div class="max-h-[20rem] w-full overflow-auto rounded border border-[var(--border-color)] bg-[var(--card-color)] p-3">
+									<pre class="whitespace-pre-wrap break-all text-[1.2rem] leading-[1.6]">{applyLogs.value || '正在启动申请任务…'}</pre>
+								</div>
+							</NFormItem>
+						),
+					},
+				]
+			: []),
 	])
 
 	// 表单实例
-	const { example, component, fetch } = useForm({
+	const { example, component } = useForm({
 		config,
-		request: applyNewCert,
 		defaultValue: applyForm,
 		rules: {
 			domains: [{ required: true, message: '请输入域名', trigger: 'input' }],
@@ -594,21 +609,26 @@ export const useApplyCertController = () => {
 			// 表单校验失败由 Naive UI 行内提示，无需额外弹错
 			return
 		}
+		isApplying.value = true
+		applyLogs.value = '正在连接证书颁发机构…'
+		setModalLoading(true)
 		try {
-			openLoad()
-			await fetch()
+			await applyNewCert(applyForm.value, (logs) => {
+				applyLogs.value = logs
+			})
+			setModalLoading(false)
 			close()
 		} catch (error) {
 			handleError(error)
+			isApplying.value = false
 		} finally {
-			closeLoad()
+			setModalLoading(false)
 		}
 	})
 
 	return {
 		ApplyCertForm: component,
 		example,
-		fetch,
 	}
 }
 

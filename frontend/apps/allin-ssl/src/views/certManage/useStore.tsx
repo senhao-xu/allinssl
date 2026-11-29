@@ -1,5 +1,5 @@
 import { defineStore, storeToRefs } from 'pinia'
-import { getCertList, uploadCert, deleteCert, applyCert } from '@/api/cert'
+import { getCertList, uploadCert, deleteCert, applyCert, getApplyCertLog } from '@/api/cert'
 import { useError } from '@baota/hooks/error'
 import { $t } from '@locales/index'
 import type { CertItem, UploadCertParams, ApplyCertParams, CertListParams } from '@/types/cert'
@@ -125,16 +125,31 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 	 * @param {ApplyCertParams} params - 申请证书参数
 	 * @returns {Promise<void>}
 	 */
-	const applyNewCert = async (params: ApplyCertParams) => {
-		const { message, fetch } = applyCert(params)
-		message.value = true
-		await fetch()
-		// 记住本次使用的邮箱，下次打开弹窗自动回显
-		try {
-			if (params.email) localStorage.setItem('allinssl_apply_email', params.email)
-		} catch {
-			/* ignore */
+	const applyNewCert = async (params: ApplyCertParams, onApplyLog?: (logs: string) => void) => {
+		const { data: task } = await applyCert(params).fetch()
+		if (!task?.task_id) throw new Error('申请任务启动失败：未收到任务 ID')
+
+		const deadline = Date.now() + 10 * 60 * 1000
+		let latestLogs = ''
+		while (Date.now() < deadline) {
+			const { data: state } = await getApplyCertLog({ task_id: task.task_id }).fetch()
+			if (state?.logs && state.logs !== latestLogs) {
+				latestLogs = state.logs
+				onApplyLog?.(latestLogs)
+			}
+			if (state?.done) {
+				if (state.error) throw new Error(state.error)
+				// 记住本次使用的邮箱，下次打开弹窗自动回显
+				try {
+					if (params.email) localStorage.setItem('allinssl_apply_email', params.email)
+				} catch {
+					/* ignore */
+				}
+				return state.success
+			}
+			await new Promise((resolve) => setTimeout(resolve, 1000))
 		}
+		throw new Error(`申请任务等待超时（任务 ID：${task.task_id}）。可在服务器日志中查看最终结果。`)
 	}
 
 	/**

@@ -1,0 +1,1 @@
+import{g as t}from"./main-DOQ904oj.js";const a=a=>t("/v1/cert/get_list",a),e=a=>t("/v1/cert/apply_cert",a),r=a=>t("/v1/cert/apply_log",a),c=a=>t("/v1/cert/upload_cert",a),s=a=>t("/v1/cert/del_cert",a);export{e as a,r as b,s as d,a as g,c as u};

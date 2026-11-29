@@ -51,9 +51,23 @@ export interface ApplyCertParams {
 /** 申请证书响应 */
 export interface ApplyCertResponse extends AxiosResponseData {
 	data: {
-		cert: string
-		key: string
-		issuerCert: string
+		task_id: string
+	}
+}
+
+/** 手动申请证书任务日志请求 */
+export interface ApplyCertLogParams {
+	task_id: string
+}
+
+/** 手动申请证书任务日志响应 */
+export interface ApplyCertLogResponse extends AxiosResponseData {
+	data: {
+		task_id: string
+		logs: string
+		done: boolean
+		success?: boolean
+		error?: string
 	}
 }
 

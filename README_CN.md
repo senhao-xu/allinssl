@@ -48,8 +48,33 @@ docker run -itd \
   -e ALLINSSL_PWD=allinssldocker \
   -e ALLINSSL_URL=allinssl \
   -e TZ=Asia/Shanghai \
-  ghcr.io/senhao-xu/allinssl:latest
+ghcr.io/senhao-xu/allinssl:latest
 ```
+
+### HTTP-01 验证（单域名）
+
+独立申请证书支持 DNS-01 和 HTTP-01。HTTP-01 使用 standalone 模式，申请过程中 AllinSSL 会临时监听容器的 **80 端口**响应 ACME 验证请求。需确保域名的公网 DNS 指向本机，公网 TCP 80 可到达容器；有错误/过期的 AAAA 记录时也需要修正或移除。
+
+若宿主机 80 端口空闲，可直接发布容器端口：
+
+```bash
+-p 80:80
+```
+
+若宿主机 80 端口已由 Nginx 占用，不要重复绑定宿主机 80。将容器 80 映射到本机回环地址的其他端口（例如 `127.0.0.1:18080:80`），并在 Nginx 的 HTTP `server` 中把 ACME 路径转发到该端口，且该 `location` 必须位于 HTTPS 重定向之前：
+
+```nginx
+location ^~ /.well-known/acme-challenge/ {
+    proxy_pass http://127.0.0.1:18080;
+    proxy_set_header Host $host;
+}
+
+location / {
+    return 301 https://$host$request_uri;
+}
+```
+
+将此规则放入通用默认 HTTP server 后，新域名通常无需逐个增加配置；已有专属 `server_name` 的虚拟主机应在各自的 HTTP server 中加入同一规则。HTTP-01 不支持泛域名证书，泛域名请使用 DNS-01。申请弹窗会显示实时 ACME 日志；服务器日志位于 `data/logs/cert_apply.log`。
 
 ### 二进制文件安装
 1. 打开 [releases 下载页面](https://github.com/senhao-xu/allinssl/releases)

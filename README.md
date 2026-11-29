@@ -52,6 +52,31 @@ docker run -itd \
   ghcr.io/senhao-xu/allinssl:latest
 ```
 
+### HTTP-01 Validation (Single Domains)
+
+Standalone certificate applications support DNS-01 and HTTP-01. With HTTP-01, AllinSSL temporarily listens on the container's **port 80** to answer the ACME challenge. Public DNS must point to this host and inbound TCP port 80 must reach the container. Fix or remove stale/incorrect AAAA records as well.
+
+If host port 80 is free, publish the container port directly:
+
+```bash
+-p 80:80
+```
+
+If Nginx already owns host port 80, do not bind host port 80 a second time. Map the container port to another loopback port (for example `127.0.0.1:18080:80`) and proxy the ACME path from the Nginx HTTP `server` block before its HTTPS redirect:
+
+```nginx
+location ^~ /.well-known/acme-challenge/ {
+    proxy_pass http://127.0.0.1:18080;
+    proxy_set_header Host $host;
+}
+
+location / {
+    return 301 https://$host$request_uri;
+}
+```
+
+Putting this rule in a default HTTP server usually covers new domains; existing named virtual hosts need the same location in their own HTTP server blocks. HTTP-01 cannot issue wildcard certificates; use DNS-01 for wildcards. The application dialog displays live ACME logs; server logs are stored at `data/logs/cert_apply.log`.
+
 ### Binary Installation
 1. Open the [releases page](https://github.com/senhao-xu/allinssl/releases)
 2. Download the latest binary for your platform

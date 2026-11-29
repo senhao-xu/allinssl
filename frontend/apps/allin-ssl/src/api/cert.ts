@@ -6,6 +6,8 @@ import type { useAxiosReturn } from '@baota/hooks/axios'
 import type {
 	ApplyCertParams,
 	ApplyCertResponse,
+	ApplyCertLogParams,
+	ApplyCertLogResponse,
 	CertListParams,
 	CertListResponse,
 	DeleteCertParams,
@@ -34,6 +36,10 @@ export const getCertList = (params?: CertListParams): useAxiosReturn<CertListRes
  */
 export const applyCert = (params?: ApplyCertParams): useAxiosReturn<ApplyCertResponse, ApplyCertParams> =>
 	useApi<ApplyCertResponse, ApplyCertParams>('/v1/cert/apply_cert', params)
+
+/** @description 获取独立申请证书任务日志 */
+export const getApplyCertLog = (params?: ApplyCertLogParams): useAxiosReturn<ApplyCertLogResponse, ApplyCertLogParams> =>
+	useApi<ApplyCertLogResponse, ApplyCertLogParams>('/v1/cert/apply_log', params)
 
 /**
  * @description 上传证书
