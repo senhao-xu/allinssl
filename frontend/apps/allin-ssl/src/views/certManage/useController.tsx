@@ -16,6 +16,7 @@ import { getDaysDiff } from '@baota/utils/date'
 import { noSideSpace } from '@lib/utils'
 import DnsProviderSelect from '@components/DnsProviderSelect'
 import SvgIcon from '@components/SvgIcon'
+import { getEabList } from '@api/access'
 
 import { useStore } from './useStore'
 
@@ -428,6 +429,36 @@ export const useApplyCertController = () => {
 	)
 	const renderCATag = ({ option }: { option: { label: string; icon?: string } }) => renderCALabel(option)
 
+	// 邮箱回显：从 ACME 账号（授权管理）拉取已有邮箱作为候选，并记住上次使用的邮箱
+	const EMAIL_STORAGE_KEY = 'allinssl_apply_email'
+	const emailOptions = ref<Array<{ label: string; value: string }>>([])
+	const loadingEmails = ref(false)
+	const loadEmails = async () => {
+		// 先回显上次使用的邮箱
+		try {
+			const saved = localStorage.getItem(EMAIL_STORAGE_KEY)
+			if (saved && !applyForm.value.email) applyForm.value.email = saved
+		} catch { /* ignore */ }
+		loadingEmails.value = true
+		try {
+			const { data } = await getEabList({ ca: '', p: 1, limit: 1000 }).fetch()
+			const emails: string[] = []
+			data?.forEach((item) => {
+				if (item.email && !emails.includes(item.email)) emails.push(item.email)
+			})
+			emailOptions.value = emails.map((email) => ({ label: email, value: email }))
+			// 没有历史邮箱时，默认回显第一个已注册账号的邮箱
+			if (!applyForm.value.email && emails.length > 0) {
+				applyForm.value.email = emails[0]
+			}
+		} catch (error) {
+			console.error('加载账号邮箱失败:', error)
+		} finally {
+			loadingEmails.value = false
+		}
+	}
+	loadEmails()
+
 	// 表单渲染配置（根据验证方式动态显示）
 	const config = computed(() => [
 		useFormInput('域名', 'domains', {
@@ -510,7 +541,15 @@ export const useApplyCertController = () => {
 			render: () => (
 				<NGrid cols={24}>
 					<NFormItemGi span={12} label="邮箱" path="email">
-						<NInput v-model:value={applyForm.value.email} placeholder="ACME 账户邮箱" allowInput={noSideSpace} />
+						<NSelect
+							v-model:value={applyForm.value.email}
+							options={emailOptions.value}
+							placeholder="选择或输入 ACME 账户邮箱"
+							filterable
+							tag
+							clearable
+							loading={loadingEmails.value}
+						/>
 					</NFormItemGi>
 					<NFormItemGi span={12} label="EAB ID（ZeroSSL/Google 需要）" path="eabId">
 						<NInput v-model:value={applyForm.value.eabId as string} placeholder="可选" allowInput={noSideSpace} />

@@ -129,6 +129,12 @@ export const useCertManageStore = defineStore('cert-manage-store', () => {
 		const { message, fetch } = applyCert(params)
 		message.value = true
 		await fetch()
+		// 记住本次使用的邮箱，下次打开弹窗自动回显
+		try {
+			if (params.email) localStorage.setItem('allinssl_apply_email', params.email)
+		} catch {
+			/* ignore */
+		}
 	}
 
 	/**
