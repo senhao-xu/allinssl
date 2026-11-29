@@ -17,6 +17,7 @@ import { noSideSpace } from '@lib/utils'
 import DnsProviderSelect from '@components/DnsProviderSelect'
 import SvgIcon from '@components/SvgIcon'
 import { getEabList } from '@api/access'
+import CAManageModal from '@autoDeploy/components/CAManageModal'
 
 import { useStore } from './useStore'
 
@@ -308,6 +309,17 @@ export const useController = () => {
 	}
 
 	/**
+	 * @description 在当前页面直接打开 CA 授权管理弹窗
+	 */
+	const openCAManageModal = () => {
+		useModal({
+			title: $t('t_0_1747903670020'),
+			component: CAManageModal,
+			area: 780,
+		})
+	}
+
+	/**
 	 * @description 删除证书
 	 * @param {CertItem} cert - 证书对象
 	 */
@@ -352,6 +364,7 @@ export const useController = () => {
 		getRowClassName,
 		openUploadModal,
 		openApplyModal,
+		openCAManageModal,
 		openViewModal,
 		checkedRowKeysRef,
 		handleCheck,

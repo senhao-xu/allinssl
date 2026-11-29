@@ -1,1 +1,0 @@
-import{g as t}from"./main-DG3A_Z8o.js";const e=e=>t("/v1/setting/get_setting",e),s=e=>t("/v1/setting/save_setting",e),r=e=>t("/v1/report/add_report",e),o=e=>t("/v1/report/upd_report",e),a=e=>t("/v1/report/del_report",e),p=e=>t("/v1/report/notify_test",e),g=e=>t("/v1/report/get_list",e),i=e=>t("/v1/setting/get_version",e);export{i as a,e as b,r as c,a as d,g,s,p as t,o as u};
