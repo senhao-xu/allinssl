@@ -527,6 +527,10 @@ export const useApplyCertController = () => {
 		defaultValue: applyForm,
 		rules: {
 			domains: [{ required: true, message: '请输入域名', trigger: 'input' }],
+			email: [
+				{ required: true, message: '请输入邮箱', trigger: 'input' },
+				{ pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: '邮箱格式不正确', trigger: 'input' },
+			],
 		},
 	})
 
@@ -534,6 +538,11 @@ export const useApplyCertController = () => {
 	confirm(async (close) => {
 		try {
 			await example.value?.validate()
+		} catch {
+			// 表单校验失败由 Naive UI 行内提示，无需额外弹错
+			return
+		}
+		try {
 			openLoad()
 			await fetch()
 			close()

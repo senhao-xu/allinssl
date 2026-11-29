@@ -18,6 +18,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	azcorecloud "github.com/Azure/azure-sdk-for-go/sdk/azcore/cloud"
@@ -52,6 +53,9 @@ import (
 	"github.com/go-acme/lego/v4/providers/dns/westcn"
 	"github.com/go-acme/lego/v4/registration"
 )
+
+// httpChallengeMu 串行化 HTTP-01 申请，避免并发申请互相抢占 80 端口
+var httpChallengeMu sync.Mutex
 
 var AlgorithmMap = map[string]certcrypto.KeyType{
 	"RSA2048": certcrypto.RSA2048,
@@ -1051,6 +1055,7 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 		}
 	} else {
 		// HTTP 验证（standalone 模式，临时监听 80 端口直接响应验证请求，要求 80 端口未被占用）
+		logger.Info("HTTP 验证模式：申请期间将临时监听 80 端口响应验证请求")
 		if herr := client.Challenge.SetHTTP01Provider(http01.NewProviderServer("", "80")); herr != nil {
 			return nil, herr
 		}
@@ -1066,8 +1071,16 @@ func Apply(cfg map[string]any, logger *public.Logger) (map[string]any, error) {
 		request.ReplacesCertID = replacesCertID
 	}
 
+	// HTTP-01 验证期间会独占 80 端口，串行化避免并发申请互相抢占导致绑定失败
+	if verifyMethod == "http" {
+		httpChallengeMu.Lock()
+		defer httpChallengeMu.Unlock()
+	}
 	certObj, err := client.Certificate.Obtain(request)
 	if err != nil {
+		if verifyMethod == "http" && (strings.Contains(err.Error(), "bind") || strings.Contains(err.Error(), "address already in use")) {
+			return nil, fmt.Errorf("HTTP 验证需监听 80 端口，但绑定失败（端口可能被占用）：%v；请释放 80 端口或改用 DNS 验证", err)
+		}
 		return nil, err
 	}
 
