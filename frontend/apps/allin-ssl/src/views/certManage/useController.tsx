@@ -541,21 +541,15 @@ export const useApplyCertController = () => {
 			render: () => (
 				<NGrid cols={24}>
 					<NFormItemGi span={12} label="邮箱" path="email">
-						<div class="flex w-full items-center gap-2">
-							<NSelect
-								v-model:value={applyForm.value.email}
-								options={emailOptions.value}
-								placeholder="选择或输入 ACME 账户邮箱"
-								filterable
-								tag
-								clearable
-								loading={loadingEmails.value}
-								class="flex-1"
-							/>
-							<NButton size="small" onClick={() => window.open('/auto-deploy?type=caManage', '_blank')}>
-								管理邮箱
-							</NButton>
-						</div>
+						<NSelect
+							v-model:value={applyForm.value.email}
+							options={emailOptions.value}
+							placeholder="选择或输入 ACME 账户邮箱"
+							filterable
+							tag
+							clearable
+							loading={loadingEmails.value}
+						/>
 					</NFormItemGi>
 					<NFormItemGi span={12} label="EAB ID（ZeroSSL/Google 需要）" path="eabId">
 						<NInput v-model:value={applyForm.value.eabId as string} placeholder="可选" allowInput={noSideSpace} />

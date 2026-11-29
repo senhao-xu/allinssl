@@ -18,6 +18,7 @@ export default defineComponent({
 	name: 'CertManage',
 	setup() {
 		const { TableComponent, PageComponent, SearchComponent, openApplyModal, openUploadModal, getRowClassName, checkedRowKeysRef, handleCheck, batchActionRef, handleBatchAction, statusFilterRef } = useController()
+		const openCAManage = () => window.open('/auto-deploy?type=caManage', '_blank')
 
 		const cssVar = useThemeCssVar(['contentPadding', 'borderColor', 'headerHeight', 'iconColorHover'])
 
@@ -39,6 +40,9 @@ export default defineComponent({
 								</NButton>
 								<NButton class="px-5" size="large" onClick={openUploadModal}>
 									{$t('t_13_1745227838275')}
+								</NButton>
+								<NButton class="px-5" size="large" onClick={openCAManage}>
+									CA授权管理
 								</NButton>
 							</NSpace>
 						),
